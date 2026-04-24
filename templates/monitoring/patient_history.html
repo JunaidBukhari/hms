@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block content %}
+{% include 'components/breadcrumbs.html' with crumbs=crumbs %}
+<div class="card shadow-sm">
+    <div class="card-body">
+        <h2 class="h5">Monitoring History: {{ patient }}</h2>
+        <div class="table-responsive mt-3">
+            <table class="table table-sm align-middle">
+                <thead><tr><th>Recorded</th><th>HR</th><th>BP</th><th>O2</th><th>Temp</th><th>Source</th><th>Alert</th></tr></thead>
+                <tbody>
+                {% for reading in readings %}
+                <tr>
+                    <td>{{ reading.recorded_at }}</td>
+                    <td>{{ reading.heart_rate }}</td>
+                    <td>{{ reading.blood_pressure }}</td>
+                    <td>{{ reading.oxygen_saturation }}</td>
+                    <td>{{ reading.temperature }}</td>
+                    <td>{{ reading.source }}</td>
+                    <td>{% if reading.alert %}<span class="badge text-bg-danger">Alert</span>{% else %}<span class="badge text-bg-success">Normal</span>{% endif %}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="7" class="text-muted">No readings available.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% include 'components/pagination.html' with page_obj=page_obj %}
+{% endblock %}

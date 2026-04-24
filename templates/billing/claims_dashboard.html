@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% block content %}
+{% include 'components/breadcrumbs.html' with crumbs=crumbs %}
+<div class="row g-3 mb-4">
+    <div class="col-md-3">{% include 'components/metric_card.html' with label='Approved' value=approved %}</div>
+    <div class="col-md-3">{% include 'components/metric_card.html' with label='Pending' value=pending %}</div>
+    <div class="col-md-3">{% include 'components/metric_card.html' with label='Rejected' value=rejected %}</div>
+    <div class="col-md-3">{% include 'components/metric_card.html' with label='Billed Total' value=billed_total %}</div>
+</div>
+<div class="row g-4 mb-4">
+    <div class="col-lg-4">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="card-title mb-0">Claims Chart</h5>
+                    <a class="btn btn-sm btn-outline-secondary" href="?status={{ status }}&export=csv">Export CSV</a>
+                </div>
+                <canvas id="claimsChart" height="220"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-8">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <form method="get" class="row g-3 align-items-end">
+                    <div class="col-md-5">
+                        <label class="form-label">Status</label>
+                        <select class="form-select" name="status">
+                            <option value="">All statuses</option>
+                            {% for value, label in status_choices %}
+                            <option value="{{ value }}" {% if status == value %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-2"><button class="btn btn-outline-primary w-100" type="submit">Filter</button></div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead><tr><th>Claim</th><th>Invoice</th><th>Patient</th><th>Provider</th><th>Status</th><th>Submission</th><th></th></tr></thead>
+            <tbody>
+            {% for claim in claims %}
+            <tr>
+                <td>{{ claim.claim_number }}</td>
+                <td>{{ claim.invoice.invoice_number }}</td>
+                <td>{{ claim.invoice.patient }}</td>
+                <td>{{ claim.provider }}</td>
+                <td>{{ claim.status }}</td>
+                <td>{{ claim.submission_date|default:"-" }}</td>
+                <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="{% url 'claim_update' claim.pk %}">Edit</a></td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="7" class="text-center text-muted py-4">No claims created yet.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% include 'components/pagination.html' with page_obj=page_obj %}
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+new Chart(document.getElementById('claimsChart'), {
+    type: 'doughnut',
+    data: {
+        labels: {{ chart_labels|safe }},
+        datasets: [{ data: {{ chart_values|safe }}, backgroundColor: ['#198754', '#0d6efd', '#dc3545'] }]
+    },
+    options: { plugins: { legend: { position: 'bottom' } } }
+});
+</script>
+{% endblock %}

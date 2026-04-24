@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block content %}
+{% include 'components/breadcrumbs.html' with crumbs=crumbs %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h2 class="h4 mb-1">Invoice {{ invoice.invoice_number }}</h2>
+        <div class="text-muted">Patient: {{ invoice.patient }}</div>
+    </div>
+    <div class="d-flex gap-2">
+        <a class="btn btn-outline-primary" href="{% url 'invoice_pdf' invoice.pk %}">Download PDF</a>
+        <a class="btn btn-primary" href="{% url 'claim_create' invoice.pk %}">{% if invoice.claim %}Edit Claim{% else %}Create Claim{% endif %}</a>
+    </div>
+</div>
+<div class="card shadow-sm">
+    <div class="card-body">
+        <div class="row g-3">
+            <div class="col-md-6"><strong>Status:</strong> {{ invoice.status }}</div>
+            <div class="col-md-6"><strong>Total:</strong> {{ invoice.total_amount }}</div>
+            <div class="col-md-6"><strong>Consultation:</strong> {{ invoice.consultation_fee }}</div>
+            <div class="col-md-6"><strong>Diagnostics:</strong> {{ invoice.diagnostics_fee }}</div>
+            <div class="col-md-6"><strong>Treatment:</strong> {{ invoice.treatment_fee }}</div>
+            <div class="col-md-6"><strong>Medication:</strong> {{ invoice.medication_fee }}</div>
+        </div>
+        {% if invoice.notes %}<hr><p class="mb-0"><strong>Notes:</strong> {{ invoice.notes }}</p>{% endif %}
+    </div>
+</div>
+{% endblock %}

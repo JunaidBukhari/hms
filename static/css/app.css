@@ -1,0 +1,148 @@
+:root {
+    --hms-primary: #0f4c81;
+    --hms-primary-dark: #0a3559;
+    --hms-accent: #1f7a8c;
+    --hms-surface: #ffffff;
+    --hms-surface-alt: #f4f7fb;
+    --hms-border: #dbe4ef;
+    --hms-text: #12324a;
+    --hms-muted: #5e7387;
+    --hms-shadow: 0 10px 30px rgba(15, 76, 129, 0.08);
+}
+
+body {
+    color: var(--hms-text);
+    background:
+        radial-gradient(circle at top left, rgba(31, 122, 140, 0.08), transparent 24rem),
+        linear-gradient(180deg, #edf4fa 0%, #f7f9fc 14rem, #f4f6f9 100%);
+}
+
+.hms-navbar {
+    background: linear-gradient(135deg, var(--hms-primary-dark), var(--hms-primary));
+}
+
+.hms-navbar .navbar-brand,
+.hms-navbar .nav-link,
+.hms-navbar .small {
+    letter-spacing: 0.01em;
+}
+
+.hms-shell {
+    display: grid;
+    gap: 1rem;
+}
+
+.card {
+    border: 1px solid var(--hms-border);
+    border-radius: 1rem;
+    box-shadow: var(--hms-shadow);
+}
+
+.card .card-title,
+.card h2,
+.card h5 {
+    color: var(--hms-text);
+}
+
+.table {
+    --bs-table-bg: transparent;
+    --bs-table-striped-bg: rgba(15, 76, 129, 0.02);
+    --bs-table-hover-bg: rgba(15, 76, 129, 0.04);
+}
+
+.table thead th {
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--hms-muted);
+    border-bottom-width: 1px;
+}
+
+.table td,
+.table th {
+    padding-top: 0.9rem;
+    padding-bottom: 0.9rem;
+    vertical-align: middle;
+}
+
+.form-control,
+.form-select {
+    border-radius: 0.85rem;
+    border-color: var(--hms-border);
+    min-height: 2.9rem;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: rgba(15, 76, 129, 0.45);
+    box-shadow: 0 0 0 0.2rem rgba(15, 76, 129, 0.12);
+}
+
+form p {
+    margin-bottom: 1rem;
+}
+
+form p label {
+    display: block;
+    margin-bottom: 0.45rem;
+    font-weight: 600;
+}
+
+form p input,
+form p select,
+form p textarea {
+    width: 100%;
+    border: 1px solid var(--hms-border);
+    border-radius: 0.85rem;
+    padding: 0.7rem 0.9rem;
+    background: #fff;
+}
+
+form p textarea {
+    min-height: 7rem;
+}
+
+.btn {
+    border-radius: 0.85rem;
+    font-weight: 600;
+}
+
+.btn-primary {
+    --bs-btn-bg: var(--hms-primary);
+    --bs-btn-border-color: var(--hms-primary);
+    --bs-btn-hover-bg: var(--hms-primary-dark);
+    --bs-btn-hover-border-color: var(--hms-primary-dark);
+}
+
+.breadcrumb {
+    background: rgba(255, 255, 255, 0.72);
+    border: 1px solid var(--hms-border);
+    border-radius: 999px;
+    padding: 0.6rem 0.9rem;
+    width: fit-content;
+}
+
+.metric-value {
+    font-size: 1.8rem;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.pagination .page-link {
+    border-radius: 0.75rem;
+    margin-left: 0.2rem;
+    border-color: var(--hms-border);
+}
+
+.modal-content {
+    border: 1px solid var(--hms-border);
+    border-radius: 1rem;
+    box-shadow: var(--hms-shadow);
+}
+
+@media (max-width: 767.98px) {
+    .breadcrumb {
+        width: 100%;
+        border-radius: 1rem;
+    }
+}

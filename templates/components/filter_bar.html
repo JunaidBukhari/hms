@@ -1,0 +1,13 @@
+<div class="card shadow-sm mb-3">
+    <div class="card-body">
+        <form method="get" class="row g-3 align-items-end">
+            {{ fields|safe }}
+            <div class="col-md-auto">
+                <div class="d-flex gap-2">
+                    <button class="btn btn-outline-primary" type="submit">Filter</button>
+                    <a class="btn btn-outline-secondary" href="{{ reset_url|default:request.path }}">Reset</a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>

@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+{% block content %}
+{% include 'components/breadcrumbs.html' with crumbs=crumbs %}
+<div class="d-flex flex-wrap gap-2 mb-3">
+    <a class="btn btn-outline-secondary" href="?patient={{ patient_id }}&export=csv">Export CSV</a>
+    {% if perms.monitoring.add_vitalreading %}<a class="btn btn-primary" href="{% url 'add_reading' %}">Add Reading</a>{% endif %}
+    {% if perms.monitoring.add_vitalreading %}
+    <form method="post" action="{% url 'simulate_readings' %}">
+        {% csrf_token %}
+        <button class="btn btn-outline-primary" type="submit">Simulate Readings</button>
+    </form>
+    {% endif %}
+</div>
+<div class="card shadow-sm mb-3">
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-6">
+                <select class="form-select" name="patient">
+                    <option value="">All patients</option>
+                    {% for patient in patients %}
+                    <option value="{{ patient.pk }}" {% if patient_id == patient.pk|stringformat:"s" %}selected{% endif %}>{{ patient }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2"><button class="btn btn-outline-primary w-100" type="submit">Filter</button></div>
+        </form>
+    </div>
+</div>
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">Active Alerts</h5>
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead><tr><th>Patient</th><th>BP</th><th>HR</th><th>Time</th></tr></thead>
+                        <tbody id="alerts-table">
+                        {% for a in alerts %}
+                        <tr><td>{{ a.patient }}</td><td>{{ a.blood_pressure }}</td><td>{{ a.heart_rate }}</td><td>{{ a.recorded_at|date:"Y-m-d H:i:s" }}</td></tr>
+                        {% empty %}
+                        <tr><td colspan="4" class="text-muted">No alerts.</td></tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">Recent Readings</h5>
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead><tr><th>Patient</th><th>BP</th><th>HR</th><th>O2</th><th>Temp</th><th>Alert</th></tr></thead>
+                        <tbody id="readings-table">
+                        {% for r in readings %}
+                        <tr><td>{{ r.patient }}</td><td>{{ r.blood_pressure }}</td><td>{{ r.heart_rate }}</td><td>{{ r.oxygen_saturation }}</td><td>{{ r.temperature }}</td><td>{% if r.alert %}<span class="badge text-bg-danger">Alert</span>{% else %}<span class="badge text-bg-success">Normal</span>{% endif %}</td></tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        {% include 'components/pagination.html' with page_obj=page_obj %}
+    </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+const feedUrl = "{% url 'monitoring_feed' %}?patient={{ patient_id }}";
+const renderRows = (rows, target, kind) => {
+    const el = document.getElementById(target);
+    if (!rows.length) {
+        el.innerHTML = `<tr><td colspan="${kind === 'alerts' ? 4 : 6}" class="text-muted">No data.</td></tr>`;
+        return;
+    }
+    el.innerHTML = rows.map((row) => {
+        if (kind === 'alerts') {
+            return `<tr><td>${row.patient}</td><td>${row.blood_pressure}</td><td>${row.heart_rate}</td><td>${row.recorded_at}</td></tr>`;
+        }
+        return `<tr><td>${row.patient}</td><td>${row.blood_pressure}</td><td>${row.heart_rate}</td><td>${row.oxygen_saturation}</td><td>${row.temperature}</td><td>${row.alert ? '<span class="badge text-bg-danger">Alert</span>' : '<span class="badge text-bg-success">Normal</span>'}</td></tr>`;
+    }).join('');
+};
+setInterval(() => {
+    fetch(feedUrl).then((response) => response.json()).then((data) => {
+        renderRows(data.alerts, 'alerts-table', 'alerts');
+        renderRows(data.readings, 'readings-table', 'readings');
+    });
+}, 5000);
+</script>
+{% endblock %}

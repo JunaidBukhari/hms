@@ -1,0 +1,5 @@
+{% extends 'base.html' %}
+{% block content %}
+{% include 'components/breadcrumbs.html' with crumbs=crumbs %}
+{% include 'components/form_card.html' with title=title|default:'Add Shift Assignment' form=form %}
+{% endblock %}

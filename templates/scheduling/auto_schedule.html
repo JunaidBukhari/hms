@@ -1,0 +1,5 @@
+{% extends 'base.html' %}
+{% block content %}
+{% include 'components/breadcrumbs.html' with crumbs=crumbs %}
+{% include 'components/form_card.html' with title='Auto Generate Schedule' subtitle='This uses staffing requirements, availability, and leave records to build a deterministic roster.' form=form submit_label='Generate' %}
+{% endblock %}

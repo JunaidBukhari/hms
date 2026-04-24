@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h2 class="h4 mb-1">{{ patient.first_name }} {{ patient.last_name }}</h2>
+        <div class="text-muted">{{ patient.mrn }} | {{ patient.admission_status }}</div>
+    </div>
+    <div class="d-flex gap-2">
+        {% if perms.patients.change_patient %}<a class="btn btn-primary" href="{% url 'patient_update' patient.pk %}">Edit Patient</a>{% endif %}
+        {% if perms.monitoring.view_vitalreading %}<a class="btn btn-outline-primary" href="{% url 'patient_monitoring_history' patient.pk %}">Monitoring History</a>{% endif %}
+        {% if perms.billing.view_invoice %}<a class="btn btn-outline-primary" href="{% url 'invoice_list' %}?patient={{ patient.pk }}">Invoices</a>{% endif %}
+    </div>
+</div>
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card shadow-sm"><div class="card-body">
+            <h5 class="card-title">Clinical Profile</h5>
+            <dl class="row mb-0">
+                <dt class="col-sm-5">Age</dt><dd class="col-sm-7">{{ patient.age }}</dd>
+                <dt class="col-sm-5">Gender</dt><dd class="col-sm-7">{{ patient.gender }}</dd>
+                <dt class="col-sm-5">Assigned Doctor</dt><dd class="col-sm-7">{{ patient.assigned_doctor|default:"-" }}</dd>
+                <dt class="col-sm-5">Department</dt><dd class="col-sm-7">{{ patient.department|default:"-" }}</dd>
+                <dt class="col-sm-5">Ward / Bed</dt><dd class="col-sm-7">{{ patient.ward|default:"-" }} {{ patient.bed|default:"" }}</dd>
+                <dt class="col-sm-5">Diagnosis</dt><dd class="col-sm-7">{{ patient.diagnosis|default:"-" }}</dd>
+            </dl>
+            <hr>
+            <p><strong>Medical History:</strong><br>{{ patient.medical_history|default:"-" }}</p>
+            <p><strong>Treatment History:</strong><br>{{ patient.treatment_history|default:"-" }}</p>
+            <p class="mb-0"><strong>Prescription:</strong><br>{{ patient.prescription|default:"-" }}</p>
+        </div></div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card shadow-sm mb-4"><div class="card-body">
+            <h5 class="card-title">Administration</h5>
+            <dl class="row mb-0">
+                <dt class="col-sm-5">Admission Date</dt><dd class="col-sm-7">{{ patient.admission_date|default:"-" }}</dd>
+                <dt class="col-sm-5">Discharge Date</dt><dd class="col-sm-7">{{ patient.discharge_date|default:"-" }}</dd>
+                <dt class="col-sm-5">Phone</dt><dd class="col-sm-7">{{ patient.phone|default:"-" }}</dd>
+                <dt class="col-sm-5">Emergency Contact</dt><dd class="col-sm-7">{{ patient.emergency_contact_name|default:"-" }} {{ patient.emergency_contact_phone|default:"" }}</dd>
+                <dt class="col-sm-5">Insurance</dt><dd class="col-sm-7">{{ patient.insurance_provider|default:"-" }} {{ patient.insurance_number|default:"" }}</dd>
+            </dl>
+        </div></div>
+        <div class="card shadow-sm"><div class="card-body">
+            <h5 class="card-title">Recent Monitoring</h5>
+            <ul class="list-group list-group-flush">
+                {% for reading in readings %}
+                <li class="list-group-item px-0 d-flex justify-content-between">
+                    <span>{{ reading.recorded_at|date:"Y-m-d H:i" }} | {{ reading.blood_pressure }} | HR {{ reading.heart_rate }}</span>
+                    {% if reading.alert %}<span class="badge text-bg-danger">Alert</span>{% else %}<span class="badge text-bg-success">Normal</span>{% endif %}
+                </li>
+                {% empty %}
+                <li class="list-group-item px-0 text-muted">No readings available.</li>
+                {% endfor %}
+            </ul>
+        </div></div>
+    </div>
+</div>
+{% endblock %}

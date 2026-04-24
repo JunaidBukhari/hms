@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+{% block content %}
+{% include 'components/breadcrumbs.html' with crumbs=crumbs %}
+<div class="d-flex flex-wrap gap-2 mb-3">
+    <a class="btn btn-outline-secondary" href="?department={{ department }}&shift_type={{ shift_type }}&export=csv">Export CSV</a>
+    {% if perms.scheduling.add_shiftassignment %}<button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#shiftModal">Manual Shift</button>{% endif %}
+    {% if perms.scheduling.add_shiftassignment %}<a class="btn btn-outline-primary" href="{% url 'auto_generate_schedule' %}">Auto Generate</a>{% endif %}
+    {% if perms.scheduling.add_staffingrequirement %}<button class="btn btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#requirementModal">Add Requirement</button>{% endif %}
+    {% if perms.scheduling.add_staffleave %}<button class="btn btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#leaveModal">Record Leave</button>{% endif %}
+</div>
+<div class="card shadow-sm mb-3">
+    <div class="card-body">
+        <form method="get" class="row g-3 align-items-end">
+            <div class="col-md-6"><label class="form-label">Department</label><input class="form-control" type="text" name="department" value="{{ department }}" placeholder="Department"></div>
+            <div class="col-md-4">
+                <label class="form-label">Shift</label>
+                <select class="form-select" name="shift_type">
+                    <option value="">All shifts</option>
+                    {% for value, label in shift_choices %}
+                    <option value="{{ value }}" {% if shift_type == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2"><button class="btn btn-outline-primary w-100" type="submit">Filter</button></div>
+        </form>
+    </div>
+</div>
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">Shift Assignments</h5>
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle">
+                        <thead><tr><th>Staff</th><th>Date</th><th>Shift</th><th>Department</th></tr></thead>
+                        <tbody>
+                        {% for sh in shifts %}
+                        <tr><td>{{ sh.staff_member }}</td><td>{{ sh.shift_date }}</td><td>{{ sh.shift_type }}</td><td>{{ sh.department }}</td></tr>
+                        {% empty %}
+                        <tr><td colspan="4" class="text-muted">No shifts generated yet.</td></tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        {% include 'components/pagination.html' with page_obj=page_obj %}
+    </div>
+    <div class="col-lg-5">
+        <div class="card shadow-sm mb-4">
+            <div class="card-body">
+                <h5 class="card-title">Staffing Requirements</h5>
+                <ul class="list-group list-group-flush">
+                    {% for req in requirements %}
+                    <li class="list-group-item px-0">{{ req.department }} | {{ req.shift_type }} | {{ req.required_role }} x {{ req.minimum_staff }}</li>
+                    {% empty %}
+                    <li class="list-group-item px-0 text-muted">No requirements configured.</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">Recent Leave Records</h5>
+                <ul class="list-group list-group-flush">
+                    {% for leave in leaves %}
+                    <li class="list-group-item px-0">{{ leave.staff_member }} | {{ leave.start_date }} to {{ leave.end_date }}</li>
+                    {% empty %}
+                    <li class="list-group-item px-0 text-muted">No leave records.</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% if perms.scheduling.add_shiftassignment %}
+{% include 'components/modal_form.html' with modal_id='shiftModal' title='Manual Shift Assignment' action='/scheduling/shifts/add/' form=shift_form submit_label='Save Shift' %}
+{% endif %}
+{% if perms.scheduling.add_staffingrequirement %}
+{% include 'components/modal_form.html' with modal_id='requirementModal' title='Add Staffing Requirement' action='/scheduling/requirements/add/' form=requirement_form submit_label='Save Requirement' %}
+{% endif %}
+{% if perms.scheduling.add_staffleave %}
+{% include 'components/modal_form.html' with modal_id='leaveModal' title='Record Staff Leave' action='/scheduling/leaves/add/' form=leave_form submit_label='Save Leave' %}
+{% endif %}
+{% endblock %}

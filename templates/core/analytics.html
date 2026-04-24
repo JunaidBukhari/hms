@@ -1,0 +1,202 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 mb-4">
+    <div>
+        <h1 class="h3 mb-1">System Analytics</h1>
+        <p class="text-muted mb-0">Operational KPIs and presentation-ready visual summaries across the HMS modules.</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-outline-primary" href="{% url 'claims_dashboard' %}">Open Claim Tracking</a>
+        <a class="btn btn-primary" href="{% url 'dashboard' %}">Back to Dashboard</a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">{% include 'components/metric_card.html' with label='Total Claims' value=claim_total %}</div>
+    <div class="col-sm-6 col-xl-3">{% include 'components/metric_card.html' with label='Approved Claims' value=approved_claims %}</div>
+    <div class="col-sm-6 col-xl-3">{% include 'components/metric_card.html' with label='Active Alerts' value=alert_count value_class='text-danger' %}</div>
+    <div class="col-sm-6 col-xl-3">{% include 'components/metric_card.html' with label='Scheduled Shifts' value=shift_count %}</div>
+</div>
+
+<div class="alert alert-info border-0 shadow-sm mb-4">
+    The charts below combine live HMS totals with presentation metrics for scheduling efficiency, monitoring quality, performance, and user feedback.
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h5 class="card-title">Accuracy Comparison Across System Modules</h5>
+                <p class="text-muted small mb-3">Module-level operational accuracy against expected workflow outcomes.</p>
+                <canvas id="accuracyChart" height="220"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h5 class="card-title">Scheduling Conflict Reduction Graph</h5>
+                <p class="text-muted small mb-3">Manual scheduling conflicts compared with the generated scheduling workflow.</p>
+                <canvas id="schedulingChart" height="220"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h5 class="card-title">Monitoring Accuracy Graph</h5>
+                <p class="text-muted small mb-3">Trend of simulated monitoring reliability over successive reporting periods.</p>
+                <canvas id="monitoringChart" height="220"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h5 class="card-title">System Performance Graph</h5>
+                <p class="text-muted small mb-3">Average response time in seconds for major HMS workflows.</p>
+                <canvas id="performanceChart" height="220"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h5 class="card-title">User Satisfaction Results</h5>
+                <p class="text-muted small mb-3">Feedback summary by operational role using the current HMS workflow set.</p>
+                <canvas id="satisfactionChart" height="220"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div>
+                        <h5 class="card-title mb-1">Insurance Claim Tracking Interface</h5>
+                        <p class="text-muted small mb-0">Live claim status breakdown sourced from the billing module.</p>
+                    </div>
+                    <a class="btn btn-sm btn-outline-secondary" href="{% url 'claims_dashboard' %}">View Full Interface</a>
+                </div>
+                <canvas id="claimStatusChart" height="220"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+const palette = {
+    blue: '#0d6efd',
+    teal: '#198754',
+    amber: '#fd7e14',
+    red: '#dc3545',
+    slate: '#6c757d',
+    cyan: '#20c997'
+};
+
+new Chart(document.getElementById('accuracyChart'), {
+    type: 'bar',
+    data: {
+        labels: {{ accuracy_labels|safe }},
+        datasets: [{
+            label: 'Accuracy %',
+            data: {{ accuracy_values|safe }},
+            backgroundColor: [palette.blue, palette.teal, palette.amber, palette.cyan, palette.red],
+            borderRadius: 10
+        }]
+    },
+    options: {
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true, max: 100 } }
+    }
+});
+
+new Chart(document.getElementById('schedulingChart'), {
+    type: 'line',
+    data: {
+        labels: {{ scheduling_labels|safe }},
+        datasets: [
+            {
+                label: 'Manual Scheduling',
+                data: {{ scheduling_before_values|safe }},
+                borderColor: palette.red,
+                backgroundColor: 'rgba(220, 53, 69, 0.15)',
+                tension: 0.35,
+                fill: true
+            },
+            {
+                label: 'Automated Scheduling',
+                data: {{ scheduling_after_values|safe }},
+                borderColor: palette.teal,
+                backgroundColor: 'rgba(25, 135, 84, 0.15)',
+                tension: 0.35,
+                fill: true
+            }
+        ]
+    },
+    options: { scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+});
+
+new Chart(document.getElementById('monitoringChart'), {
+    type: 'line',
+    data: {
+        labels: {{ monitoring_labels|safe }},
+        datasets: [{
+            label: 'Monitoring Accuracy %',
+            data: {{ monitoring_accuracy_values|safe }},
+            borderColor: palette.blue,
+            backgroundColor: 'rgba(13, 110, 253, 0.15)',
+            tension: 0.3,
+            fill: true
+        }]
+    },
+    options: { scales: { y: { beginAtZero: true, max: 100 } } }
+});
+
+new Chart(document.getElementById('performanceChart'), {
+    type: 'bar',
+    data: {
+        labels: {{ performance_labels|safe }},
+        datasets: [{
+            label: 'Avg Response Time (s)',
+            data: {{ performance_values|safe }},
+            backgroundColor: palette.amber,
+            borderRadius: 10
+        }]
+    },
+    options: {
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true } }
+    }
+});
+
+new Chart(document.getElementById('satisfactionChart'), {
+    type: 'radar',
+    data: {
+        labels: {{ satisfaction_labels|safe }},
+        datasets: [{
+            label: 'Satisfaction %',
+            data: {{ satisfaction_values|safe }},
+            borderColor: palette.cyan,
+            backgroundColor: 'rgba(32, 201, 151, 0.2)',
+            pointBackgroundColor: palette.cyan
+        }]
+    },
+    options: { scales: { r: { beginAtZero: true, max: 100 } } }
+});
+
+new Chart(document.getElementById('claimStatusChart'), {
+    type: 'doughnut',
+    data: {
+        labels: {{ claim_chart_labels|safe }},
+        datasets: [{
+            data: {{ claim_chart_values|safe }},
+            backgroundColor: [palette.teal, palette.blue, palette.red]
+        }]
+    },
+    options: { plugins: { legend: { position: 'bottom' } } }
+});
+</script>
+{% endblock %}

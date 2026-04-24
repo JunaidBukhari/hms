@@ -1,0 +1,23 @@
+<div class="modal fade" id="{{ modal_id }}" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <form method="post" action="{{ action }}">
+                {% csrf_token %}
+                <div class="modal-header border-0 pb-0">
+                    <div>
+                        <h2 class="h5 mb-1">{{ title }}</h2>
+                        {% if subtitle %}<p class="text-muted mb-0">{{ subtitle }}</p>{% endif %}
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    {{ form.as_p }}
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button class="btn btn-primary" type="submit">{{ submit_label|default:"Save" }}</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

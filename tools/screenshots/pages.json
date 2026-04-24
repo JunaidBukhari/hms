@@ -1,0 +1,38 @@
+[
+  {
+    "slug": "dashboard",
+    "path": "/",
+    "title": "Main Dashboard",
+    "description": "Overview of hospital operations showing patient counts, billing activity, alert totals, and high-level charts."
+  },
+  {
+    "slug": "patients",
+    "path": "/patients/",
+    "title": "Patient Records",
+    "description": "Patient listing interface with searchable hospital records and core admission details."
+  },
+  {
+    "slug": "shifts",
+    "path": "/scheduling/shifts/",
+    "title": "Staff Scheduling",
+    "description": "Shift assignment view used to review staffing coverage and scheduling output."
+  },
+  {
+    "slug": "claims",
+    "path": "/billing/claims/",
+    "title": "Insurance Claim Tracking Interface",
+    "description": "Billing claims dashboard showing status metrics, filters, and tracked insurance claims."
+  },
+  {
+    "slug": "monitoring",
+    "path": "/monitoring/",
+    "title": "Patient Monitoring",
+    "description": "Monitoring dashboard with recent vital readings, active alerts, and near-real-time updates."
+  },
+  {
+    "slug": "analytics",
+    "path": "/analytics/",
+    "title": "System Analytics",
+    "description": "Presentation-ready charts for module accuracy, scheduling conflict reduction, monitoring quality, system performance, and user satisfaction."
+  }
+]

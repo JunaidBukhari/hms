@@ -1,0 +1,12 @@
+{
+  "name": "hms-webapp-screenshots",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Screenshot automation for the HMS web app",
+  "scripts": {
+    "capture:screenshots": "node tools/screenshots/capture.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.53.1"
+  }
+}
